@@ -8,10 +8,11 @@
             $backLabel = $isPembayaran ? 'Pembayaran' : 'Orders';
         @endphp
 
-        <a href="{{ $backUrl }}" class="hover:underline underline-offset-4 decorations-2 flex items-center gap-2">
-            {{ $backLabel }}
+        <a href="{{ $backUrl }}" class="text-gray-600 hover:-translate-x-1 ease-in-out transition flex items-center">
+            <x-lucide-arrow-left class="w-7 h-7 stroke-[2.8]" />
         </a>
-        <x-lucide-chevron-right class="w-6 h-6 stroke-[3]" />
+        <a class="font-semibold text-3xl 2xl:text-4xl">{{ $backLabel }}</a>
+        <a class="font-semibold text-2xl 2xl:text-3xl">/</a>
         <h3 class="font-semibold text-3xl 2xl:text-4xl">Detail Order</h3>
     </div>
 @endsection
@@ -30,43 +31,44 @@
                     <h2 class="text-2xl font-bold text-sky-400 m-0">#{{ $order->id_order }}</h2>
                     @php
                         $badgeColor = match ($order->status) {
-                            'Request' => 'badge-secondary',
+                            'Request' => 'badge-info text-white',
                             'Scheduled' => 'badge-warning',
                             'Selesai' => 'badge-success',
                             'Canceled' => 'badge-error',
                             default => 'badge-ghost',
                         };
                     @endphp
-                    <div class="badge badge-soft {{ $badgeColor }} text-sm px-4">
+                    <div class="badge {{ $badgeColor }} text-xs font-normal px-4">
                         {{ ucfirst($order->status) }}
                     </div>
                 </div>
 
                 <div class="flex items-center w-auto">
                     @if (!in_array($order->status, ['Selesai', 'Canceled']))
-                        <div class="relative group">
-                            <button type="button"
-                                onclick="if(confirm('Batalkan order ini?')) { document.getElementById('formCancelOrder').submit(); }"
-                                class="p-1.5 bg-white hover:bg-gray-100 text-gray-500 text-sm font-medium rounded-lg transition-colors text-center w-full md:w-auto flex items-center justify-center gap-2 cursor-pointer"
-                                title="Tolak Order">
-                                <x-lucide-clipboard-x class="w-5 h-5 stroke-[1.4]" />
-                            </button>
-                        </div>
-                        <div class="relative group">
-                            <button type="button" onclick="validateApproveOrder()"
-                                class="p-1.5 bg-white hover:bg-gray-100 text-gray-500 text-sm font-medium rounded-lg transition-colors text-center w-full md:w-auto flex items-center justify-center gap-2 cursor-pointer"
-                                title="Terima Order">
-                                <x-lucide-clipboard-check class="w-5 h-5 stroke-[1.4]" />
-                            </button>
+                        <div class="flex items-center gap-2">
+                            <div class="relative group">
+                                <button type="button" onclick="confirmCancelOrder()"
+                                    class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-600 text-sm font-medium rounded-lg transition-colors text-center w-full md:w-auto flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                                    title="Tolak Order">
+                                    <x-lucide-clipboard-x class="w-5 h-5 stroke-[1.8]" /> Tolak Order
+                                </button>
+                            </div>
+                            <div class="relative group">
+                                <button type="button" onclick="validateApproveOrder()"
+                                    class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-600 text-sm font-medium rounded-lg transition-colors text-center w-full md:w-auto flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                                    title="Terima Order">
+                                    <x-lucide-clipboard-check class="w-5 h-5 stroke-[1.8]" /> Terima Order
+                                </button>
+                            </div>
                         </div>
                     @endif
 
                     @if (!in_array($order->status, ['Selesai', 'Canceled']))
-                        <div class="h-6 w-[1px] bg-gray-300 mx-2"></div>
+                        <div class="h-6 w-1px bg-gray-300 mx-2"></div>
                     @endif
 
                     <button type="submit"
-                        class="px-4 py-1.5 bg-sky-400 hover:bg-sky-500 text-white text-sm font-medium rounded-lg transition-colors shadow-sm text-center w-full md:w-auto flex items-center justify-center gap-2 cursor-pointer">
+                        class="px-3 py-1.5 bg-sky-400 hover:bg-sky-500 text-white text-sm font-medium rounded-lg transition-colors shadow-sm text-center w-full md:w-auto flex items-center justify-center gap-2 cursor-pointer">
                         Simpan
                     </button>
                 </div>
@@ -85,7 +87,7 @@
                         <div class="p-4 relative mb-4">
                             <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
                                 <div class="flex items-center gap-2">
-                                    <h4 class="text-lg font-bold text-gray-700 m-0">Informasi Pelanggan</h4>
+                                    <h4 class="text-xl font-bold text-gray-700 m-0">Informasi Pelanggan</h4>
                                 </div>
 
                                 @if ($order->pelanggan && $order->pelanggan->telp_pelanggan)
@@ -109,25 +111,30 @@
                                 @endif
                             </div>
 
-                            <div class="grid grid-cols-2 gap-x-8 gap-y-4 relative z-10 pt-2">
+                            <div class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-4 relative z-10 pt-2">
                                 <div class="flex flex-col gap-3">
                                     <div class="flex items-start gap-2">
-                                        <span class="w-32 text-sm font-semibold text-gray-700 shrink-0">Nama Pelanggan</span>
-                                        <span class="text-sm font-normal text-gray-600">{{ $order->pelanggan->nama_pelanggan }}</span>
+                                        <span class="w-32 text-sm font-semibold text-gray-700 shrink-0">Nama
+                                            Pelanggan</span>
+                                        <span
+                                            class="text-sm font-normal text-gray-500">{{ $order->pelanggan->nama_pelanggan }}</span>
                                     </div>
                                     <div class="flex items-start gap-2">
                                         <span class="w-32 text-sm font-semibold text-gray-700 shrink-0">Email</span>
-                                        <span class="text-sm font-normal text-gray-600 break-all">{{ $order->pelanggan->email ?? '-' }}</span>
+                                        <span
+                                            class="text-sm font-normal text-gray-500 break-all">{{ $order->pelanggan->email ?? '-' }}</span>
                                     </div>
                                 </div>
                                 <div class="flex flex-col gap-3">
                                     <div class="flex items-start gap-2">
                                         <span class="w-16 text-sm font-semibold text-gray-700 shrink-0">Alamat</span>
-                                        <span class="text-sm font-normal text-gray-600 leading-relaxed flex-1">{{ $order->alamat_lokasi ?? '-' }}</span>
+                                        <span
+                                            class="text-sm font-normal text-gray-500 leading-relaxed flex-1">{{ $order->alamat_lokasi ?? '-' }}</span>
                                     </div>
                                     <div class="flex items-start gap-2">
                                         <span class="w-16 text-sm font-semibold text-gray-700 shrink-0">Kota</span>
-                                        <span class="text-sm font-normal text-gray-600 flex-1">{{ $order->pelanggan->kota->nama_kota ?? '-' }}</span>
+                                        <span
+                                            class="text-sm font-normal text-gray-500 flex-1">{{ $order->pelanggan->kota->nama_kota ?? '-' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -136,11 +143,11 @@
                         {{-- Daftar Layanan --}}
                         <div class="px-4 py-2 flex justify-between items-center bg-gray-50/30">
                             <div class="flex items-center gap-2">
-                                <h4 class="text-lg font-bold text-gray-700 m-0">Daftar Layanan</h4>
+                                <h4 class="text-xl font-bold text-gray-700 m-0">Daftar Layanan</h4>
                             </div>
                             <button type="button" @click="$dispatch('open-layanan-modal')"
                                 class="bg-sky-400 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer">
-                                <x-lucide-plus class="w-4 h-4 stroke-[2.6]" /> Tambah
+                                <x-lucide-plus class="w-5 h-5 stroke-[2.6]" /> Tambah
                             </button>
                         </div>
 
@@ -152,11 +159,11 @@
                                         <th>Nama Layanan</th>
                                         <th>Durasi</th>
                                         <th>Petugas</th>
-                                        <th>Harga</th>
+                                        <th class="text-right!">Harga</th>
                                         <th></th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-50 text-xs text-gray-600">
+                                <tbody class="divide-y divide-gray-50 text-sm">
                                     @foreach ($order->orderDetails as $i => $detail)
                                         @php
                                             $namaPetugas = $detail->petugas->pluck('nama_petugas')->implode(', ');
@@ -172,42 +179,61 @@
                                                     value="{{ $detail->id_order_detail }}">
                                             </td>
                                             <td>
-                                                <div class="font-medium! text-sm!">
+                                                <div class="font-medium text-sm">
                                                     {{ $detail->layananSubkategori->rootKategori->nama_rootkategori ?? '-' }}
                                                 </div>
-                                                <div>{{ $detail->layananSubkategori->nama_subkategori ?? '-' }}</div>
+                                                <div class="font-medium text-xs text-gray-400">
+                                                    {{ $detail->layananSubkategori->nama_subkategori ?? '-' }}</div>
                                             </td>
                                             <td>
                                                 <div class="flex items-center gap-1.5">
                                                     <input type="number" name="durasi_layanan[]" min="5"
                                                         step="5" value="{{ $detail->durasi_layanan ?? 60 }}"
-                                                        class="durasi-input w-14 border border-gray-200 bg-gray-50 py-1.5 rounded-lg focus:border-1 focus:border-sky-400 outline-none transition-all text-center">
-                                                    <span class="text-xs font-medium text-gray-600">Menit</span>
+                                                        class="durasi-input w-14 border border-gray-200 bg-gray-50 py-1.5 rounded-lg focus:border focus:border-sky-400 outline-none transition-all text-center">
+                                                    <span class="text-sm font-normal text-gray-700">Menit</span>
                                                 </div>
                                             </td>
                                             <td>
-                                                <span
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-red-500 bg-gray-50 border border-gray-200">
-                                                    {{ $detail->petugas->count() ? $detail->petugas->pluck('nama_petugas')->implode(', ') : 'Belum Ada' }}
-                                                </span>
+                                                @if ($detail->petugas->isEmpty())
+                                                    <div class="badge badge-lg badge-soft badge-error text-xs gap-1.5">
+                                                        <x-lucide-user-x class="w-3 h-3 stroke-2" /> Belum Ada
+                                                    </div>
+                                                @else
+                                                    <div class="flex items-center gap-1 flex-wrap max-w-40">
+                                                        @foreach ($detail->petugas->pluck('nama_petugas')->take(2) as $nama)
+                                                            <span
+                                                                class="badge badge-lg badge-soft badge-info text-xs truncate max-w-25"
+                                                                title="{{ $nama }}">
+                                                                {{ explode(' ', trim($nama))[0] }}
+                                                            </span>
+                                                        @endforeach
+
+                                                        @if ($detail->petugas->count() > 2)
+                                                            <span class="badge badge-lg badge-ghost text-xs cursor-help"
+                                                                title="{{ $detail->petugas->pluck('nama_petugas')->skip(2)->implode(', ') }}">
+                                                                +{{ $detail->petugas->count() - 2 }}
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                @endif
                                             </td>
-                                            <td class="px-5 py-4 text-sm! font-medium! text-gray-700!">
+                                            <td class="px-5 py-4 text-sm! font-medium! text-right!">
                                                 Rp {{ number_format($detail->subtotal ?? $detail->harga, 0, ',', '.') }}
                                             </td>
                                             <td class="px-5 py-4 text-center">
                                                 <div class="flex items-center justify-center gap-1.5">
                                                     <button type="button"
-                                                        class="btn-edit-petugas text-gray-500 hover:bg-gray-100 p-1.5 rounded-md transition-colors cursor-pointer"
+                                                        class="btn-edit-petugas text-gray-500 hover:bg-gray-200 p-1.5 rounded-lg transition-colors cursor-pointer"
                                                         data-layanan-id="{{ $detail->id_layanan_subkategori }}"
                                                         data-current-petugas="{{ $idPetugas }}"
                                                         data-current-nama-petugas="{{ $namaPetugas }}"
                                                         title="Edit Petugas">
-                                                        <x-lucide-user-cog class="w-4 h-4 pointer-events-none stroke-[2]" />
+                                                        <x-lucide-user-cog class="w-4 h-4 pointer-events-none stroke-2" />
                                                     </button>
                                                     <button type="button"
-                                                        class="btn-delete text-red-500 hover:bg-red-50 p-1.5 rounded-md transition-colors cursor-pointer      "
+                                                        class="btn-delete text-red-500 hover:bg-red-100 p-1.5 rounded-lg transition-colors cursor-pointer      "
                                                         title="Hapus Layanan">
-                                                        <x-lucide-trash-2 class="w-4 h-4 pointer-events-none stroke-[2]" />
+                                                        <x-lucide-trash-2 class="w-4 h-4 pointer-events-none stroke-2" />
                                                     </button>
                                                 </div>
                                             </td>
@@ -221,59 +247,156 @@
                     {{-- Box Jadwal Pengerjaan --}}
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
                         <div class="flex items-center gap-2 mb-6">
-                            <h4 class="text-lg font-bold text-gray-700 m-0">Jadwal Pengerjaan</h4>
+                            <h4 class="text-xl font-bold text-gray-700 m-0">Jadwal Pengerjaan</h4>
                         </div>
 
                         <div class="grid grid-cols-3 gap-6">
 
                             <div class="space-y-2 col-span-1">
                                 <div>
-                                    <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal Pengerjaan</label>
-                                    <div class="relative w-full max-w-[180px]">
-                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                            <x-lucide-calendar class="h-4 w-4 stroke-[2]" />
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal
+                                        Pengerjaan</label>
+                                    <div class="relative w-full max-w-45" x-data="{
+                                        open: false,
+                                        rawDate: '{{ old('tanggal_pengerjaan', $order->tanggal_pengerjaan) }}',
+                                        displayDate: '',
+                                        formatDate(val) {
+                                            if (!val) return '';
+                                            const [y, m, d] = val.split('-');
+                                            const date = new Date(y, m - 1, d);
+                                            return new Intl.DateTimeFormat('id-ID', {
+                                                day: '2-digit',
+                                                month: 'long',
+                                                year: 'numeric'
+                                            }).format(date);
+                                        },
+                                        init() {
+                                            if (this.rawDate) {
+                                                this.displayDate = this.formatDate(this.rawDate);
+                                            }
+                                        }
+                                    }">
+                                        <input type="hidden" name="tanggal_pengerjaan" id="input_tanggal_pengerjaan"
+                                            x-ref="hiddenInput" x-model="rawDate" required>
+
+                                        <div class="relative" @click="open = !open">
+                                            <div
+                                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                                <x-lucide-calendar class="h-4 w-4 stroke-2" />
+                                            </div>
+                                            <input type="text" readonly x-model="displayDate"
+                                                placeholder="Pilih Tanggal..."
+                                                class="w-full h-9 bg-gray-50 border border-gray-200 pl-9 pr-3 pt-0.5 rounded-lg text-sm font-normal hover:bg-gray-100 focus:border-sky-400 focus:border outline-none transition-all cursor-pointer text-gray-700">
                                         </div>
-                                        <input type="text" name="tanggal_pengerjaan" id="input_tanggal_pengerjaan"
-                                            value="{{ $order->tanggal_pengerjaan }}" required placeholder="Pilih Tanggal..."
-                                            x-data x-init="flatpickr($el, {
-                                                dateFormat: 'Y-m-d',
-                                                altInput: true,
-                                                altFormat: 'd F Y',
-                                                locale: 'id',
-                                                minDate: 'today'
-                                            })"
-                                            class="w-full h-9 bg-gray-50 border border-gray-200 pl-9 pr-3 rounded-lg text-sm hover:bg-gray-100 focus:border-sky-400 focus:border-1 outline-none transition-all cursor-pointer text-gray-700">
+
+                                        <div x-show="open" @click.away="open = false"
+                                            x-transition.opacity.duration.150ms style="display: none;"
+                                            class="absolute left-0 mt-1.5 z-50">
+                                            <calendar-date x-ref="callyCal"
+                                                class="cally bg-base-100 border border-base-300 shadow-lg rounded-box text-sm"
+                                                locale="id-ID" min="{{ date('Y-m-d') }}" :value="rawDate"
+                                                @change="
+                                                    rawDate = $event.target.value;
+                                                    displayDate = formatDate(rawDate);
+                                                    open = false;
+                                                    $nextTick(() => $refs.hiddenInput.dispatchEvent(new Event('change', { bubbles: true })));
+                                                ">
+                                                <svg aria-label="Previous" class="fill-current size-4" slot="previous"
+                                                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M15.75 19.5 8.25 12l7.5-7.5"></path>
+                                                </svg>
+                                                <svg aria-label="Next" class="fill-current size-4" slot="next"
+                                                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+                                                </svg>
+                                                <calendar-month></calendar-month>
+                                            </calendar-date>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-semibold text-gray-700 mb-1">Waktu Mulai</label>
-                                    <div class="relative w-full max-w-[180px]">
-                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                            <x-lucide-clock class="h-4 w-4" />
+                                    <div class="relative w-full max-w-45" x-data="{
+                                        open: false,
+                                        timeValue: '{{ old('jam_pengerjaan', $order->jam_pengerjaan ? \Carbon\Carbon::parse($order->jam_pengerjaan)->format('H:i') : '') }}',
+                                        selectedHour: '09',
+                                        selectedMinute: '00',
+                                        hours: Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')),
+                                        minutes: Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')),
+                                        syncParts(val) {
+                                            if (val && val.includes(':')) {
+                                                const [h, m] = val.split(':');
+                                                this.selectedHour = h.padStart(2, '0');
+                                                this.selectedMinute = m.padStart(2, '0');
+                                            }
+                                        },
+                                        init() {
+                                            this.syncParts(this.timeValue);
+                                        },
+                                        updateTime(closeAfter = false) {
+                                            this.timeValue = `${this.selectedHour}:${this.selectedMinute}`;
+                                            if (closeAfter) this.open = false;
+                                            this.$nextTick(() => this.$refs.hiddenTimeInput.dispatchEvent(new Event('change', { bubbles: true })));
+                                        }
+                                    }">
+                                        <input type="hidden" name="jam_pengerjaan" id="input_jam_pengerjaan"
+                                            x-ref="hiddenTimeInput" x-model="timeValue"
+                                            @change="timeValue = $event.target.value; syncParts(timeValue);" required>
+
+                                        <div class="relative" @click="open = !open">
+                                            <div
+                                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                                <x-lucide-clock class="h-4 w-4" />
+                                            </div>
+                                            <input type="text" readonly x-model="timeValue" placeholder="Pilih Jam..."
+                                                class="w-full h-9 bg-gray-50 border border-gray-200 pl-9 pr-3 pt-0.5 rounded-lg text-sm font-normal hover:bg-gray-100 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 outline-none transition-all cursor-pointer text-gray-700">
                                         </div>
-                                        <input type="text" name="jam_pengerjaan" id="input_jam_pengerjaan"
-                                            value="{{ \Carbon\Carbon::parse($order->jam_pengerjaan)->format('H:i') }}"
-                                            required placeholder="Pilih Jam..." x-data x-init="flatpickr($el, {
-                                                enableTime: true,
-                                                noCalendar: true,
-                                                dateFormat: 'H:i',
-                                                time_24hr: true
-                                            })"
-                                            class="w-full h-9 bg-gray-50 border border-gray-200 pl-9 pr-3 rounded-lg text-sm hover:bg-gray-100 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 outline-none transition-all cursor-pointer text-gray-700">
+
+                                        <div x-show="open" @click.away="open = false"
+                                            x-transition.opacity.duration.150ms style="display: none;"
+                                            class="absolute left-0 mt-1.5 z-50 w-52 bg-base-100 border border-base-300 shadow-lg rounded-box p-2">
+                                            <div class="grid grid-cols-2 gap-1.5 text-center text-xs">
+                                                <div>
+                                                    <div class="font-medium text-gray-400 pb-1 border-b border-gray-100 mb-1">Jam</div>
+                                                    <div class="max-h-44 overflow-y-auto space-y-0.5 pr-1">
+                                                        <template x-for="h in hours" :key="h">
+                                                            <button type="button"
+                                                                @click="selectedHour = h; updateTime(false)"
+                                                                :class="selectedHour === h && timeValue ? 'bg-sky-400 text-white font-medium' : 'text-gray-700 hover:bg-base-200'"
+                                                                class="w-full py-1.5 rounded-md transition-colors cursor-pointer"
+                                                                x-text="h"></button>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <div class="font-medium text-gray-400 pb-1 border-b border-gray-100 mb-1">Menit</div>
+                                                    <div class="max-h-44 overflow-y-auto space-y-0.5 pr-1">
+                                                        <template x-for="m in minutes" :key="m">
+                                                            <button type="button"
+                                                                @click="selectedMinute = m; updateTime(true)"
+                                                                :class="selectedMinute === m && timeValue ? 'bg-sky-400 text-white font-medium' : 'text-gray-700 hover:bg-base-200'"
+                                                                class="w-full py-1.5 rounded-md transition-colors cursor-pointer"
+                                                                x-text="m"></button>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mt-4 space-y-2 w-full">
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mt-6 space-y-2 w-full">
                                     <div class="flex justify-between text-sm">
-                                        <span class="text-yellow-500 font-medium">Estimasi Durasi</span>
-                                        <span class="font-semibold text-yellow-500"><input type="text" id="estimasi-durasi"
+                                        <span class="text-yellow-500 font-semibold">Estimasi Durasi</span>
+                                        <span class="font-normal text-yellow-500"><input type="text"
+                                                id="estimasi-durasi"
                                                 class="bg-transparent w-24 text-right outline-none cursor-default"
                                                 value="0" readonly></span>
                                     </div>
                                     <div class="flex justify-between text-sm">
-                                        <span class="text-yellow-500 font-medium">Estimasi Selesai</span>
-                                        <span class="font-semibold text-yellow-500"><input type="text" id="jam-selesai"
+                                        <span class="text-yellow-500 font-semibold">Estimasi Selesai</span>
+                                        <span class="font-normal text-yellow-500"><input type="text" id="jam-selesai"
                                                 class="bg-transparent w-24 text-right outline-none cursor-default"
                                                 value="" readonly></span>
                                     </div>
@@ -281,12 +404,15 @@
                             </div>
 
                             <div class="col-span-2">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-sm font-semibold text-gray-700">Cek Ketersediaan & Pilih Cepat</span>
-                                </div>
-                                <div id="time-slots-container" class="grid grid-cols-4 gap-2 p-2 bg-gray-50/50 rounded-lg border border-gray-100">
-                                    <div class="col-span-full text-center text-xs text-gray-400 py-4 flex flex-col items-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 animate-spin text-sky-400"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                                <div id="time-slots-container" class="grid grid-cols-4 gap-2 rounded-lg">
+                                    <div
+                                        class="col-span-full text-center text-xs text-gray-400 py-4 flex flex-col items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                            stroke-linecap="round" stroke-linejoin="round"
+                                            class="w-5 h-5 animate-spin text-sky-400">
+                                            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                                        </svg>
                                         Memuat jadwal...
                                     </div>
                                 </div>
@@ -302,7 +428,7 @@
                     {{-- Box Ringkasan Pembayaran --}}
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
                         <div class="flex items-center gap-2 mb-4">
-                            <h4 class="text-lg font-bold text-gray-700 m-0">Ringkasan Pembayaran</h4>
+                            <h4 class="text-xl font-bold text-gray-700 m-0">Ringkasan Pembayaran</h4>
                         </div>
 
                         @php
@@ -319,30 +445,44 @@
                                     <div x-data="{
                                         open: false,
                                         value: '{{ $order->metode_pembayaran }}',
-                                        get label() { return this.value === 'DP' ? 'DP' : 'Lunas'; }
+                                        get label() {
+                                            if (this.value === 'DP') return 'DP (Down Payment)';
+                                            if (this.value === 'Lunas') return 'Lunas';
+                                            return 'Pilih Status';
+                                        }
                                     }" @click.away="open = false" class="relative w-full">
-                                    
-                                        <input type="hidden" name="metode-pembayaran" :value="value">
+
+                                        <input type="hidden" name="metode_pembayaran" id="input_metode_pembayaran"
+                                            :value="value">
 
                                         <div @click="open = !open"
                                             class="w-full h-9 flex items-center justify-between border bg-gray-50 px-3 py-2 rounded-lg text-sm cursor-pointer transition-all min-w-0"
-                                            :class="open ? 'border-sky-400 border-1' : 'border-gray-200 hover:bg-gray-100'">
-                                            <span x-text="label" class="text-gray-600 truncate font-normal"></span>
-                                            <x-lucide-chevron-down class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0" x-bind:class="open ? 'rotate-180' : ''" />
+                                            :class="open ? 'border-sky-400 border' : 'border-gray-200 hover:bg-gray-100'">
+                                            <span x-text="label" class="truncate font-normal"
+                                                :class="value ? 'text-gray-700 font-normal' : 'text-gray-400'"></span>
+                                            <x-lucide-chevron-down
+                                                class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0"
+                                                x-bind:class="open ? 'rotate-180' : ''" />
                                         </div>
-                                        
+
                                         <div x-show="open" x-transition.opacity.duration.200ms style="display: none;"
-                                            class="absolute left-0 top-full z-[60] w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-hidden">
+                                            class="absolute left-0 top-full z-60 w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-hidden">
                                             <ul class="flex flex-col gap-1">
                                                 <li>
-                                                    <a href="#" @click.prevent="value = 'DP'; open = false" class="block px-3 py-2 rounded-lg text-sm transition-colors"
-                                                        :class="value === 'DP' ? 'bg-sky-100 text-gray-700 font-semibold' : 'text-gray-600 hover:bg-slate-100 font-normal'">
+                                                    <a href="#" @click.prevent="value = 'DP'; open = false"
+                                                        class="block px-3 py-2 rounded-lg text-sm transition-colors"
+                                                        :class="value === 'DP' ?
+                                                            'bg-sky-100 text-gray-700 font-semibold' :
+                                                            'text-gray-600 hover:bg-slate-100 font-normal'">
                                                         DP (Down Payment)
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <a href="#" @click.prevent="value = 'Lunas'; open = false" class="block px-3 py-2 rounded-lg text-sm transition-colors"
-                                                        :class="value === 'Lunas' ? 'bg-sky-100 text-gray-700 font-semibold' : 'text-gray-600 hover:bg-slate-100 font-normal'">
+                                                    <a href="#" @click.prevent="value = 'Lunas'; open = false"
+                                                        class="block px-3 py-2 rounded-lg text-sm transition-colors"
+                                                        :class="value === 'Lunas' ?
+                                                            'bg-sky-100 text-gray-700 font-semibold' :
+                                                            'text-gray-600 hover:bg-slate-100 font-normal'">
                                                         Lunas
                                                     </a>
                                                 </li>
@@ -353,29 +493,43 @@
 
                                 <div class="w-full">
                                     <label class="block text-sm font-semibold text-gray-700 mb-1">Metode</label>
-                                    <div x-data="{ open: false, value: '{{ $order->tipe_pembayaran }}' }" @click.away="open = false" class="relative w-full">
+                                    <div x-data="{
+                                        open: false,
+                                        value: '{{ $order->tipe_pembayaran ?? '' }}',
+                                        get label() { return this.value ? this.value : 'Pilih Metode'; }
+                                    }" @click.away="open = false" class="relative w-full">
 
-                                        <input type="hidden" name="tipe_pembayaran" :value="value">
+                                        <input type="hidden" name="tipe_pembayaran" id="input_tipe_pembayaran"
+                                            :value="value">
 
                                         <div @click="open = !open"
                                             class="w-full h-9 flex items-center justify-between border bg-gray-50 px-3 py-2 rounded-lg text-sm cursor-pointer transition-all min-w-0"
-                                            :class="open ? 'border-sky-400 border-2' : 'border-gray-200 hover:bg-gray-100'">
-                                            <span x-text="value" class="text-gray-700 truncate font-normal"></span>
-                                            <x-lucide-chevron-down class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0" x-bind:class="open ? 'rotate-180' : ''" />
+                                            :class="open ? 'border-sky-400 border' : 'border-gray-200 hover:bg-gray-100'">
+                                            <span x-text="label" class="truncate font-normal"
+                                                :class="value ? 'text-gray-700 font-normal' : 'text-gray-400'"></span>
+                                            <x-lucide-chevron-down
+                                                class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0"
+                                                x-bind:class="open ? 'rotate-180' : ''" />
                                         </div>
 
                                         <div x-show="open" x-transition.opacity.duration.200ms style="display: none;"
-                                            class="absolute left-0 top-full z-[60] w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-hidden">
+                                            class="absolute left-0 top-full z-60 w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-hidden">
                                             <ul class="flex flex-col gap-1">
                                                 <li>
-                                                    <a href="#" @click.prevent="value = 'Transfer'; open = false" class="block px-3 py-2 rounded-lg text-sm transition-colors"
-                                                        :class="value === 'Transfer' ? 'bg-sky-100 text-gray-700 font-semibold' : 'text-gray-600 hover:bg-slate-100 font-normal'">
+                                                    <a href="#" @click.prevent="value = 'Transfer'; open = false"
+                                                        class="block px-3 py-2 rounded-lg text-sm transition-colors"
+                                                        :class="value === 'Transfer' ?
+                                                            'bg-sky-100 text-gray-700 font-semibold' :
+                                                            'text-gray-600 hover:bg-slate-100 font-normal'">
                                                         Transfer
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <a href="#" @click.prevent="value = 'Cash'; open = false" class="block px-3 py-2 rounded-lg text-sm transition-colors"
-                                                        :class="value === 'Cash' ? 'bg-sky-100 text-gray-700 font-semibold' : 'text-gray-600 hover:bg-slate-100 font-normal'">
+                                                    <a href="#" @click.prevent="value = 'Cash'; open = false"
+                                                        class="block px-3 py-2 rounded-lg text-sm transition-colors"
+                                                        :class="value === 'Cash' ?
+                                                            'bg-sky-100 text-gray-700 font-semibold' :
+                                                            'text-gray-600 hover:bg-slate-100 font-normal'">
                                                         Cash
                                                     </a>
                                                 </li>
@@ -388,22 +542,27 @@
                             <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
                                 <div class="flex justify-between items-center text-sm">
                                     <span class="text-gray-700 font-semibold">Subtotal</span>
-                                    <span class="text-gray-500 font-medium" id="display_subtotal">Rp {{ number_format($totalAsli, 0, ',', '.') }}</span>
+                                    <span class="text-gray-500 font-medium" id="display_subtotal">Rp
+                                        {{ number_format($totalAsli, 0, ',', '.') }}</span>
                                 </div>
                                 <div class="flex justify-between items-center text-sm">
                                     <span class="text-gray-700 font-semibold">Diskon</span>
                                     <div class="text-right">
-                                        <input type="hidden" name="diskon" id="diskon_hidden" value="{{ $diskonInput }}">
+                                        <input type="hidden" name="diskon" id="diskon_hidden"
+                                            value="{{ $diskonInput }}">
                                         <input type="text" id="diskon_input"
-                                            class="w-26 border border-gray-200 px-2 py-1 rounded-md text-right focus:border-sky-400 outline-none text-red-500 font-medium bg-gray"
-                                            value="{{ $diskonInput > 0 ? 'Rp ' . number_format($diskonInput, 0, ',', '.') : '' }}" placeholder="Rp 0">
+                                            class="w-26 border border-gray-200 px-2 py-1 rounded-lg text-right focus:border-sky-400 outline-none text-red-500 font-medium bg-gray"
+                                            value="{{ $diskonInput > 0 ? 'Rp ' . number_format($diskonInput, 0, ',', '.') : '' }}"
+                                            placeholder="Rp 0">
                                     </div>
                                 </div>
                                 <div class="flex justify-between items-center text-sm border-t border-gray-200 pt-3 mt-1">
                                     <span class="text-lg text-gray-700 font-semibold">Grand Total</span>
                                     <div class="text-right">
-                                        <input type="hidden" name="total_harga" id="total_harga_input" value="{{ $totalHargaInput }}">
-                                        <span class="text-xl font-black text-emerald-500" id="totalHargaRupiah">Rp {{ number_format($totalHargaInput, 0, ',', '.') }}</span>
+                                        <input type="hidden" name="total_harga" id="total_harga_input"
+                                            value="{{ $totalHargaInput }}">
+                                        <span class="text-xl font-black text-emerald-500" id="totalHargaRupiah">Rp
+                                            {{ number_format($totalHargaInput, 0, ',', '.') }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -413,7 +572,7 @@
                     {{-- Box Catatan Khusus --}}
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
                         <div class="flex items-center gap-2 mb-3">
-                            <h4 class="text-lg font-bold text-gray-700 m-0">Catatan Khusus</h4>
+                            <h4 class="text-xl font-bold text-gray-700 m-0">Catatan Khusus</h4>
                         </div>
                         <p class="text-sm text-gray-500 leading-relaxed italic">
                             {{ $order->catatan ?? 'Tidak ada catatan tambahan dari pelanggan untuk order ini.' }}
@@ -424,9 +583,9 @@
             </div>
         </form>
 
-        {{-- MODAL PILIH LAYANAN --}}
+        {{-- Modal Pilih Layanan --}}
         <template x-teleport="body">
-            <div x-show="isLayananModalOpen" style="display: none;" class="fixed inset-0 z-[100] overflow-y-auto"
+            <div x-show="isLayananModalOpen" style="display: none;" class="fixed inset-0 z-100 overflow-y-auto"
                 aria-labelledby="modal-title" role="dialog" aria-modal="true">
                 {{-- Backdrop --}}
                 <div x-show="isLayananModalOpen" x-transition.opacity @click="isLayananModalOpen = false"
@@ -441,21 +600,21 @@
 
                         <div class="p-4 border-b border-gray-100 bg-white sticky top-0 z-10 shrink-0 shadow-md">
                             <div class="flex justify-between items-center mb-4">
-                                <h3 class="text-lg font-bold text-sky-400">Pilih Layanan</h3>
+                                <h3 class="text-xl font-bold text-sky-400">Pilih Layanan</h3>
                                 <button @click="isLayananModalOpen = false"
-                                    class="text-gray-400 hover:bg-gray-100 bg-transparent rounded-md p-[2px]">
-                                    <x-lucide-x class="w-5 h-5 stroke-[2]" />
+                                    class="text-gray-400 hover:bg-gray-100 bg-transparent rounded-lg p-0.5">
+                                    <x-lucide-x class="w-5 h-5 stroke-2" />
                                 </button>
                             </div>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <x-lucide-search class="h-4 w-4 text-gray-400 stroke-[2]" />
+                                    <x-lucide-search class="h-4 w-4 text-gray-400 stroke-2" />
                                 </div>
                                 <input type="text" id="searchLayanan" placeholder="Cari layanan..."
-                                    class="w-full h-9 border-gray-300 border pl-10 pr-10 py-2.5 rounded-xl text-sm focus:border-1 focus:border-sky-400 outline-none transition-all shadow-sm">
+                                    class="w-full h-9 border-gray-300 border pl-10 pr-10 py-2.5 rounded-xl text-sm focus:border focus:border-sky-400 outline-none transition-all shadow-sm">
 
                                 <button type="button" id="clearSearchLayananBtn" style="display: none;"
-                                    class="absolute inset-y-0 right-0 m-2 px-0.5 rounded-sm flex items-center hover:bg-gray-100 text-gray-400 transition-colors">
+                                    class="absolute inset-y-0 right-0 m-2 px-0.5 rounded-lg flex items-center hover:bg-gray-100 text-gray-400 transition-colors">
                                     <x-lucide-x class="h-3.5 w-3.5 stroke-[2.5]" />
                                 </button>
                             </div>
@@ -469,10 +628,10 @@
                             @endphp
                             @foreach ($groupedLayanans as $rootName => $subs)
                                 <div class="mb-6 last:mb-0 layanan-group">
-                                    <p class="font-bold text-lg text-sky-400 mb-3 tracking-wide">{{ $rootName }}</p>
+                                    <p class="font-bold text-lg text-gray-700 mb-3">{{ $rootName }}</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                         @foreach ($subs as $sub)
-                                            <div class="layanan-card border border-gray-100 hover:border-sky-400 hover:border-1 shadow-sm transition-all rounded-xl overflow-hidden flex flex-col group"
+                                            <div class="layanan-card border border-gray-100 hover:border-sky-400 hover:border shadow-sm transition-all rounded-xl overflow-hidden flex flex-col group"
                                                 data-id="{{ $sub->id }}"
                                                 data-nama="{{ $rootName . ' - ' . $sub->nama_subkategori }}"
                                                 data-harga="{{ $sub->harga }}" data-durasi="{{ $sub->durasi ?? 0 }}">
@@ -499,9 +658,9 @@
             </div>
         </template>
 
-        {{-- MODAL EDIT PETUGAS --}}
+        {{-- Modal Edit Petugas --}}
         <template x-teleport="body">
-            <div x-show="isPetugasModalOpen" style="display: none;" class="fixed inset-0 z-[100] overflow-y-auto"
+            <div x-show="isPetugasModalOpen" style="display: none;" class="fixed inset-0 z-100 overflow-y-auto"
                 aria-labelledby="modal-title" role="dialog" aria-modal="true">
                 {{-- Backdrop --}}
                 <div x-show="isPetugasModalOpen" x-transition.opacity @click="isPetugasModalOpen = false"
@@ -510,11 +669,11 @@
                     <div x-show="isPetugasModalOpen" x-transition
                         class="relative transform bg-white text-left shadow-2xl transition-all w-full max-w-sm rounded-2xl pointer-events-auto">
 
-                        <div class="px-4 py-4 border-b border-gray-200 flex justify-between items-center">
-                            <h5 class="font-bold text-lg text-sky-400">Edit Petugas</h5>
+                        <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+                            <h5 class="font-bold text-xl text-sky-400">Edit Petugas</h5>
                             <button @click="isPetugasModalOpen = false"
-                                class="text-gray-400 hover:bg-gray-100 bg-transparent rounded-md p-[2px]">
-                                <x-lucide-x class="w-5 h-5 stroke-[2]" />
+                                class="text-gray-400 hover:bg-gray-100 bg-transparent rounded-lg p-0.5">
+                                <x-lucide-x class="w-5 h-5 stroke-2" />
                             </button>
                         </div>
 
@@ -564,7 +723,7 @@
 
                                     <div @click="open = !open"
                                         class="w-full h-9 flex items-center justify-between border bg-gray-50 px-2 py-2 rounded-lg text-sm cursor-pointer transition-all min-w-0"
-                                        :class="open ? 'border-sky-400 border-1' : 'border-gray-200 hover:bg-gray-100'">
+                                        :class="open ? 'border-sky-400 border' : 'border-gray-200 hover:bg-gray-100'">
                                         <span x-text="selectedLabel" class="truncate font-normal"
                                             :class="selectedValue ? 'text-gray-700' : 'text-gray-400'"></span>
                                         <x-lucide-chevron-down
@@ -573,7 +732,7 @@
                                     </div>
 
                                     <div x-show="open" x-transition.opacity.duration.200ms style="display: none;"
-                                        class="absolute left-0 top-full z-[60] w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-y-auto max-h-48">
+                                        class="absolute left-0 top-full z-60 w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-y-auto max-h-48">
                                         <ul class="flex flex-col gap-1">
                                             <template x-for="option in getAvailableOptions()">
                                                 <li>
@@ -636,7 +795,7 @@
 
                                     <div @click="open = !open"
                                         class="w-full h-9 flex items-center justify-between border bg-gray-50 px-2 py-2 rounded-lg text-sm cursor-pointer transition-all min-w-0"
-                                        :class="open ? 'border-sky-400 border-1' : 'border-gray-200 hover:bg-gray-100'">
+                                        :class="open ? 'border-sky-400 border' : 'border-gray-200 hover:bg-gray-100'">
                                         <span x-text="selectedLabel" class="truncate font-normal"
                                             :class="selectedValue ? 'text-gray-700' : 'text-gray-400'"></span>
                                         <x-lucide-chevron-down
@@ -645,7 +804,7 @@
                                     </div>
 
                                     <div x-show="open" x-transition.opacity.duration.200ms style="display: none;"
-                                        class="absolute left-0 top-full z-[60] w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-y-auto max-h-48">
+                                        class="absolute left-0 top-full z-60 w-full p-1.5 shadow-xl bg-white border border-gray-100 rounded-xl mt-1 overflow-y-auto max-h-48">
                                         <ul class="flex flex-col gap-1">
                                             <li>
                                                 <a href="#" @click.prevent="selectOption('')"
@@ -677,11 +836,13 @@
                             </div>
                         </div>
 
-                        <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3 rounded-b-2xl">
+                        <div class="bg-white px-6 py-4 flex justify-end gap-3 rounded-b-2xl">
                             <button type="button" @click="isPetugasModalOpen = false"
-                                class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-sm text-gray-500 rounded-lg font-medium transition-colors cursor-pointer">Batal</button>
+                                class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-sm text-gray-400 rounded-lg font-medium transition-colors cursor-pointer">
+                                Batal
+                            </button>
                             <button type="button" id="savePetugasBtn"
-                                class="px-4 py-2 bg-sky-400 hover:bg-sky-500 text-sm text-white rounded-lg font-medium transition-colors shadow-sm flex items-center gap-2 cursor-pointer">
+                                class="px-3 py-1.5 bg-sky-400 hover:bg-sky-500 text-sm text-white rounded-lg font-medium transition-colors shadow-sm flex items-center cursor-pointer">
                                 Simpan
                             </button>
                         </div>
@@ -709,8 +870,16 @@
             // Konfigurasi Toastr
             toastr.options = {
                 "closeButton": true,
+                "progressBar": true,
                 "positionClass": "toast-bottom-right",
+                "showDuration": "300",
+                "hideDuration": "0",
                 "timeOut": "4000",
+                "extendedTimeOut": "2000",
+                "showEasing": "swing",
+                "hideEasing": "linear",
+                "showMethod": "fadeIn",
+                "hideMethod": "fadeOut"
             };
 
             @if (session('success'))
@@ -721,7 +890,7 @@
             @endif
             @if ($errors->any())
                 @foreach ($errors->all() as $error)
-                    toastr.error("{{ $error }}", "Validasi Gagal!");
+                    toastr.error("{{ $error }}", "Gagal!");
                 @endforeach
             @endif
 
@@ -760,7 +929,8 @@
                     })
                     .catch(err => {
                         console.error('Error fetching schedule:', err);
-                        timeSlotsContainer.innerHTML =`<div class="col-span-full text-center text-xs text-red-500 py-4">Gagal memuat jadwal. Cek koneksi Anda.</div>`;
+                        timeSlotsContainer.innerHTML =
+                            `<div class="col-span-full text-center text-xs text-red-500 py-4">Gagal memuat jadwal. Cek koneksi Anda.</div>`;
                     });
             }
 
@@ -800,7 +970,7 @@
 
                         if (isBooked) {
                             html += `
-                                <div class="py-1.5 px-1 rounded-lg border border-gray-200 bg-gray-100/70 text-gray-400 text-center flex flex-col justify-center items-center cursor-not-allowed select-none" title="Udah di-booking sama ${bookedByName}">
+                                <div class="py-1.5 px-1 rounded-xl border border-gray-200 bg-white text-gray-400 text-center flex flex-col justify-center items-center cursor-not-allowed select-none" title="Udah di-booking sama ${bookedByName}">
                                     <span class="font-medium text-sm line-through decoration-gray-400">${timeString}</span>
                                     <span class="text-[10px] font-medium truncate w-full px-1 mt-0.5">${bookedByName}</span>
                                 </div>
@@ -808,11 +978,11 @@
                         } else {
                             const isSelected = (currentSelectedJam === timeString);
                             const activeClass = isSelected ?
-                                'border-sky-400 bg-sky-50 text-sky-400 border-1 bordere-sky-400 shadow-sm' :
-                                'border-gray-200 bg-white text-gray-700 hover:border-sky-400 hover:bg-sky-50 transition-colors shadow-sm';
+                                'border-sky-400 bg-sky-50 text-sky-400 font-medium border-1 border-sky-400' :
+                                'border-gray-200 bg-white text-gray-400 font-normal hover:border-gray-300 hover:bg-gray-100 transition-colors';
 
                             html += `
-                                <div onclick="selectTimeSlot('${timeString}')" class="py-2 px-1 rounded-lg border text-center cursor-pointer ${activeClass} flex flex-col justify-center items-center">
+                                <div onclick="selectTimeSlot('${timeString}')" class="py-2 px-1 rounded-xl border text-center cursor-pointer ${activeClass} flex flex-col justify-center items-center">
                                     <span class="text-sm">${timeString}</span>
                                 </div>
                             `;
@@ -824,12 +994,7 @@
             }
 
             window.selectTimeSlot = function(timeStr) {
-                if (jamInputHidden._flatpickr) {
-                    jamInputHidden._flatpickr.setDate(timeStr);
-                } else {
-                    jamInputHidden.value = timeStr;
-                }
-
+                jamInputHidden.value = timeStr;
                 jamInputHidden.dispatchEvent(new Event('change'));
             };
 
@@ -842,12 +1007,10 @@
             if (jamInputHidden) {
                 jamInputHidden.addEventListener('change', function() {
                     updateTotalDurasiDanJamSelesai();
-
                     fetchAndRenderTimeSlots(tanggalInput.value);
                 });
             }
 
-            // Dispatch Alpine pengganti "new bootstrap.Modal().hide()" 
             const modalController = {
                 hideLayanan: () => window.dispatchEvent(new CustomEvent('close-layanan-modal')),
                 showPetugas: () => window.dispatchEvent(new CustomEvent('open-petugas-modal')),
@@ -905,16 +1068,16 @@
                     const petugasArr = petugasId.split(',').filter(Boolean);
 
                     elements.hiddenInputsContainer.insertAdjacentHTML('beforeend', `
-                <input type="hidden" name="id_order_detail[]"  value="${idOrderDetail}">
-                <input type="hidden" name="layanans[]"         value="${layananId}">
-                <input type="hidden" name="durasi_layanan[]"   value="${durasi}">
-                <input type="hidden" name="subtotals[]"        value="${harga}">
-            `);
+                        <input type="hidden" name="id_order_detail[]"  value="${idOrderDetail}">
+                        <input type="hidden" name="layanans[]"         value="${layananId}">
+                        <input type="hidden" name="durasi_layanan[]"   value="${durasi}">
+                        <input type="hidden" name="subtotals[]"        value="${harga}">
+                    `);
 
                     petugasArr.forEach(pid => {
                         elements.hiddenInputsContainer.insertAdjacentHTML('beforeend', `
-                    <input type="hidden" name="petugas[${index}][]" value="${pid}">
-                `);
+                            <input type="hidden" name="petugas[${index}][]" value="${pid}">
+                        `);
                     });
                 });
             }
@@ -953,17 +1116,36 @@
                 const rows = elements.tableBody.querySelectorAll('tr');
                 rows.forEach((row, idx) => {
                     row.cells[0].textContent = idx + 1;
+                    const idOrderDetailInput = row.querySelector('input[name="id_order_detail[]"]');
+                    if (idOrderDetailInput) {
+                        row.cells[0].appendChild(idOrderDetailInput);
+                    }
                 });
             }
 
             elements.tableBody.addEventListener('click', function(e) {
                 if (e.target.closest('.btn-delete')) {
-                    if (confirm('Apakah Anda yakin ingin menghapus layanan ini?')) {
-                        e.target.closest('tr').remove();
-                        updateTableNumbering();
-                        updateTotalHarga();
-                        syncHiddenInputsWithTable();
-                    }
+                    Swal.fire({
+                        title: 'Hapus Layanan?',
+                        text: "Layanan ini akan dihapus dari daftar order.",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#EF4444',
+                        cancelButtonColor: '#9CA3AF',
+                        confirmButtonText: 'Ya, hapus!',
+                        cancelButtonText: 'Batal',
+                        customClass: {
+                            popup: 'rounded-2xl shadow-xl border border-gray-100'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            e.target.closest('tr').remove();
+                            updateTableNumbering();
+                            updateTotalHarga();
+                            syncHiddenInputsWithTable();
+                            toastr.success("Layanan berhasil dihapus dari daftar.", "Terhapus");
+                        }
+                    })
                 }
             });
 
@@ -1028,29 +1210,27 @@
                     newRow.innerHTML = `
                 <td></td>
                 <td>
-                    <div class="font-medium! text-sm!">${kategori}</div>
-                    <div>${subkategori}</div>
+                    <div class="font-medium text-sm">${kategori}</div>
+                    <div class="font-medium text-xs text-gray-400">${subkategori}</div>
                 </td>
                 <td>
                     <div class="flex items-center gap-1.5">
                         <input type="number" class="durasi-input w-14 border border-gray-200 bg-gray-50 py-1.5 rounded-lg focus:border-1 focus:border-sky-400 outline-none transition-all text-center" name="durasi_layanan[]" min="5" step="5" value="60">
-                        <span class="text-xs font-medium text-gray-500">Menit</span>
+                        <span class="text-sm font-normal">Menit</span>
                     </div>
                 </td>
                 <td>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-red-500 bg-gray-50 border border-gray-200">
-                        Belum Ada
-                    </span>
+                    ${renderPetugasBadges([])}
                 </td>
-                <td class="px-5 py-4 text-sm! font-medium! text-gray-700!">
+                <td class="px-5 py-4 text-sm! font-medium! text-right!">
                     Rp ${parseInt(harga).toLocaleString('id-ID')}
                 </td>
                 <td class="px-5 py-4 text-center">
                     <div class="flex items-center justify-center gap-1.5">
-                        <button type="button" class="btn-edit-petugas text-gray-500 hover:bg-gray-100 p-1.5 rounded-md transition-colors cursor-pointer" data-layanan-id="${layananId}" title="Edit Petugas">
+                        <button type="button" class="btn-edit-petugas text-gray-500 hover:bg-gray-200 p-1.5 rounded-lg transition-colors cursor-pointer" data-layanan-id="${layananId}" title="Edit Petugas">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/></svg>
                         </button>
-                        <button type="button" class="btn-delete text-red-500 hover:bg-red-50 p-1.5 rounded-md transition-colors cursor-pointer" title="Hapus Layanan">
+                        <button type="button" class="btn-delete text-red-500 hover:bg-red-100 p-1.5 rounded-lg transition-colors cursor-pointer" title="Hapus Layanan">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 pointer-events-none"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                         </button>
                     </div>
@@ -1124,6 +1304,26 @@
                 }
             });
 
+            function renderPetugasBadges(names) {
+                const cleanNames = names.map(n => n.trim()).filter(Boolean);
+                if (cleanNames.length === 0) {
+                    return `<div class="badge badge-lg badge-soft badge-error text-xs gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 stroke-2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></svg> Belum Ada
+                    </div>`;
+                }
+
+                const badges = cleanNames.slice(0, 2).map(nama => {
+                    const firstName = nama.split(' ')[0];
+                    return `<span class="badge badge-lg badge-soft badge-info text-xs truncate max-w-25" title="${nama}">${firstName}</span>`;
+                }).join('');
+
+                const extra = cleanNames.length > 2 ?
+                    `<span class="badge badge-lg badge-ghost text-xs cursor-help" title="${cleanNames.slice(2).join(', ')}">+${cleanNames.length - 2}</span>` :
+                    '';
+
+                return `<div class="flex items-center gap-1 flex-wrap max-w-40">${badges}${extra}</div>`;
+            }
+
             // Save Edit Petugas
             elements.savePetugasBtn.addEventListener('click', function() {
                 const layananId = elements.editPetugasLayananId.value;
@@ -1133,13 +1333,12 @@
                     .selectedIndex].getAttribute('data-nama') : '';
                 const namaPetugas2 = petugasId2 ? elements.petugasSelect2.options[elements.petugasSelect2
                     .selectedIndex].getAttribute('data-nama') : '';
-                let displayText = namaPetugas1;
-                if (namaPetugas2) displayText += ', ' + namaPetugas2;
+                const selectedNames = [namaPetugas1, namaPetugas2].filter(Boolean);
+                const displayText = selectedNames.join(', ');
 
                 const row = document.querySelector(`tr[data-layanan-id="${layananId}"]`);
                 if (row) {
-                    row.cells[3].innerHTML =
-                        `<span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-gray-100 border border-gray-200">${displayText}</span>`;
+                    row.cells[3].innerHTML = renderPetugasBadges(selectedNames);
                     row.dataset.petugasId = [petugasId1, petugasId2].filter(Boolean).join(',');
                     row.dataset.namaPetugas = displayText;
                     const editBtn = row.querySelector('.btn-edit-petugas');
@@ -1180,7 +1379,28 @@
                 });
             }
 
-            // Validasi Terima Order
+            // SweetAlert Tolak Order
+            window.confirmCancelOrder = function() {
+                Swal.fire({
+                    title: 'Tolak Order?',
+                    text: "Order yang ditolak akan dibatalkan dan tidak bisa dikembalikan.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#EF4444',
+                    cancelButtonColor: '#9CA3AF',
+                    confirmButtonText: 'Ya, Tolak Order!',
+                    cancelButtonText: 'Kembali',
+                    customClass: {
+                        popup: 'rounded-2xl shadow-xl border border-gray-100'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('formCancelOrder').submit();
+                    }
+                });
+            };
+
+            // SweetAlert Terima Order
             window.validateApproveOrder = function() {
                 const rows = document.querySelectorAll('#layananOrderTable tbody tr');
 
@@ -1195,11 +1415,8 @@
                 let adaPetugasKosong = false;
                 rows.forEach(row => {
                     const petugasId = row.dataset.petugasId;
-                    // Jika attribute data-petugas-id kosong, berarti belum ada yang ditugaskan
                     if (!petugasId || petugasId.trim() === '') {
                         adaPetugasKosong = true;
-
-                        // Opsional: Kasih efek visual merah di baris yang salah biar admin gampang nyarinya
                         row.classList.add('bg-red-50/50');
                         setTimeout(() => row.classList.remove('bg-red-50/50'), 2000);
                     }
@@ -1212,10 +1429,35 @@
                     return;
                 }
 
-                // 3. Pagar Ketiga: Lolos, minta konfirmasi dan submit
-                if (confirm('Semua petugas sudah siap. Terima dan jadwalkan order ini?')) {
-                    document.getElementById('formApproveOrder').submit();
+                // 3. Pagar Ketiga: Cek Status Pembayaran dan Metode
+                const statusPembayaran = document.getElementById('input_metode_pembayaran').value;
+                const tipePembayaran = document.getElementById('input_tipe_pembayaran').value;
+
+                if (!statusPembayaran || !tipePembayaran) {
+                    toastr.error(
+                        "Pilih Status & Metode Pembayaran, lalu klik SIMPAN terlebih dahulu sebelum menjadwalkan order!",
+                        "Pembayaran Belum Diatur");
+                    return;
                 }
+
+                // 4. Pagar Keempat: Minta konfirmasi pakai SweetAlert
+                Swal.fire({
+                    title: 'Jadwalkan Order?',
+                    text: "Semua data petugas dan pembayaran sudah sesuai. Lanjutkan?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#38BDF8',
+                    cancelButtonColor: '#9CA3AF',
+                    confirmButtonText: 'Ya, Jadwalkan!',
+                    cancelButtonText: 'Batal',
+                    customClass: {
+                        popup: 'rounded-2xl shadow-xl border border-gray-100'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('formApproveOrder').submit();
+                    }
+                });
             };
         });
     </script>

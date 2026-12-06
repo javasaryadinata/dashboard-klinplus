@@ -40,7 +40,7 @@
     <p>Nama Pelanggan : {{ $order->pelanggan->nama_pelanggan ?? '-' }}</p>
     <p>Telp : {{ $order->pelanggan->telp_pelanggan ?? '-' }}</p>
     <p>Alamat : {{ $order->alamat_lokasi }}</p>
-    <p>Google Maps : <a href={{ $order->lokasi_gmaps }}>Lihat</a></p>
+    <p>Google Maps : <a href="{{ $order->lokasi_gmaps }}">Lihat</a></p>
     <p>Catatan : {{ $order->catatan }}</p>
     <p style="text-align: right;">Tanggal : {{ Carbon::parse($order->tanggal_pengerjaan)->translatedFormat('d F Y') }}</p>
     <p style="text-align: right;">Jam Mulai : {{ Carbon::parse($order->jam_pengerjaan)->translatedFormat('H:i') . ' WIB' }}</p>

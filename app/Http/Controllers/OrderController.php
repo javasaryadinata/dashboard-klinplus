@@ -274,6 +274,10 @@ class OrderController extends Controller
             'total_harga'        => 'required|numeric|min:0',
             'metode_pembayaran'  => 'required|in:DP,Lunas',
             'tipe_pembayaran'    => 'required|in:Transfer,Cash',
+        ], [
+            'metode_pembayaran.required' => 'Status pembayaran belum dipilih.',
+            'metode_pembayaran.in'       => 'Pilihan status pembayaran tidak valid.',
+            'tipe_pembayaran.required'   => 'Metode pembayaran belum dipilih.',
         ]);
 
         foreach ($request->layanans as $i => $id_layanan) {
@@ -382,7 +386,7 @@ class OrderController extends Controller
 
             return [
                 'id_order'       => $order->id_order,
-                'nama_pelanggan' => $order->pelanggan->nama_pelanggan ?? 'Hamba Allah',
+                'nama_pelanggan' => $order->pelanggan->nama_pelanggan ?? '-',
                 'jam_mulai'      => $jamMulai->format('H:i'),
                 'jam_selesai'    => $jamSelesai->format('H:i'),
                 'durasi_menit'   => $totalDurasi

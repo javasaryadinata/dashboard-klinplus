@@ -60,7 +60,7 @@
         <p>Pelanggan : {{ $order->pelanggan->nama_pelanggan }}</p>
         <p>Alamat : {{ $order->alamat_lokasi }}</p>
         <p>Tanggal Pengerjaan : {{ \Carbon\Carbon::parse($order->tanggal_pengerjaan)->format('d-m-Y') }}</p>
-        <p>Status : <b><span>{{ $order->metode_pembayaran }}</b></span></p>
+        <p>Status : <b><span>{{ $order->metode_pembayaran }}</span></b></p>
     </div>
     <div>
         <p><b>Detail Layanan :</b></p>

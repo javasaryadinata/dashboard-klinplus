@@ -1,99 +1,169 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
 @import "tailwindcss";
+@import "toastr/build/toastr.min.css";
 
 @theme {
-    --font-poppins: "Poppins", "Arial", sans-serif;
-    --color-cyan: #2ac6ea;
-    --color-dark-grey: #333333;
-    --color-grey: #636363;
-    --color-grey-body-text: #a4a4a4;
+  --font-poppins: "Poppins", "Arial", sans-serif;
+}
+
+#toast-container > div {
+  opacity: 1;
+  border-radius: 8px;
+  box-shadow:
+    0 10px 15px -3px color-mix(in srgb, var(--color-gray-900) 10%, transparent),
+    0 4px 6px -4px color-mix(in srgb, var(--color-gray-900) 10%, transparent);
+  font-family: inherit;
+  padding: 12px 18px 14px 54px;
+  border: 0;
+}
+
+#toast-container > .toast-error {
+  background-color: var(--color-red-500);
+}
+
+.toast-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.toast-message {
+  font-size: 13px;
+  font-weight: 400;
 }
 
 @media (max-width: 767px) {
-    .dropdown-container {
-        width: 100vw;
-        left: 50% !important;
-        transform: translateX(-50%);
-        max-width: calc(100% - 2rem);
-    }
+  .dropdown-container {
+    width: 100vw;
+    left: 50% !important;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2rem);
+  }
 }
 
 @layer components {
-    .bodytext-dark {
-        font-weight: var(--font-weight-medium);
-        color: var(--color-dark-grey);
-    }
-    .bodytext-dark-sm {
-        font-size: var(--text-sm);
-        font-weight: var(--font-weight-medium);
-        color: var(--color-dark-grey);
-    }
-    .pricetext-sm {
-        font-size: var(--text-sm);
-        font-weight: var(--font-weight-medium);
-        color: var(--color-grey);
-    }
-    .bodytext-dark-xs {
-        font-size: var(--text-xs);
-        font-weight: var(--font-weight-medium);
-        color: var(--color-dark-grey);
-    }
-    .bodytext-dark-semibold {
-        font-weight: var(--font-weight-semibold);
-        color: var(--color-dark-grey);
-    }
-    .bodytext-grey {
-        font-weight: var(--font-weight-medium);
-        color: var(--color-grey-body-text);
-    }
-    .price-grey {
-        font-size: var(--text-sm);
-        color: var(--color-grey-body-text);
-    }
-    .placeholder {
-        font-weight: var(--font-weight-reguler);
-        font-size: var(--text-base);
-        color: var(--color-dark-grey);
-    }
-    h4 {
-        font-size: var(--text-lg);
-        font-weight: var(--font-weight-semibold);
-        color: var(--color-cyan);
-    }
-    h3 {
-        font-size: var(--text-xl);
-        font-weight: var(--font-weight-semibold);
-        color: var(--color-cyan);
-    }
-    h2 {
-        font-size: var(--text-2xl);
-        font-weight: var(--font-weight-bold);
-        color: var(--color-cyan);
-    }
-    .relative-dropdown {
-        position: relative;
-    }
-    .sticky-search {
-        position: sticky;
-        top: 0;
-        background: white;
-        padding: 8px 0;
-        z-index: 10;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    }
+  .bodytext-dark {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-800);
+  }
+  .bodytext-dark-sm {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-800);
+  }
+  .pricetext-sm {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-600);
+  }
+  .bodytext-dark-xs {
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-800);
+  }
+  .bodytext-dark-semibold {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-gray-800);
+  }
+  .bodytext-grey {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-400);
+  }
+  .price-grey {
+    font-size: var(--text-sm);
+    color: var(--color-gray-400);
+  }
+  .placeholder {
+    font-weight: var(--font-weight-reguler);
+    font-size: var(--text-base);
+    color: var(--color-gray-800);
+  }
+  h4 {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-sky-400);
+  }
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-sky-400);
+  }
+  h2 {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-sky-400);
+  }
+  h1 {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-sky-400);
+  }
+  .relative-dropdown {
+    position: relative;
+  }
+  .sticky-search {
+    position: sticky;
+    top: 0;
+    background: var(--color-white);
+    padding: 8px 0;
+    z-index: 10;
+    box-shadow: 0 2px 5px
+      color-mix(in srgb, var(--color-gray-900) 5%, transparent);
+  }
 
-    button[x-show="keyword"] {
-        pointer-events: auto !important;
-        z-index: 10;
-    }
+  button[x-show="keyword"] {
+    pointer-events: auto !important;
+    z-index: 10;
+  }
 
-    .dropdown-divider {
-        border-color: #e5e7eb;
-        margin: 0.5rem 0;
-    }
-    
-    .subcategory-divider {
-        border-color: #f3f4f6;
-        margin: 0.25rem 0;
-    }
+  .dropdown-divider {
+    border-color: var(--color-gray-200);
+    margin: 0.5rem 0;
+  }
+
+  .subcategory-divider {
+    border-color: var(--color-gray-100);
+    margin: 0.25rem 0;
+  }
+}
+
+/* Cally Calendar Styling (senada dengan halaman Orders) */
+.cally {
+  font-size: 0.75rem;
+}
+.cally::part(container) {
+  user-select: none;
+  padding: 0.5rem 1rem;
+}
+.cally ::part(head) {
+  opacity: 0.5;
+  font-size: 0.7rem;
+}
+.cally::part(button) {
+  border-radius: 0.5rem;
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+}
+.cally::part(button):hover {
+  background: var(--color-gray-100);
+}
+.cally ::part(day) {
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+}
+.cally ::part(day):hover {
+  background: var(--color-gray-100);
+}
+.cally ::part(button day today) {
+  background: var(--color-sky-400);
+  color: var(--color-white);
+}
+.cally ::part(selected) {
+  background: var(--color-gray-800);
+  color: var(--color-white);
+  border-radius: 0.5rem;
+}
+.cally calendar-month {
+  width: 100%;
 }

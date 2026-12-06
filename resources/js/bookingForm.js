@@ -1,3 +1,27 @@
+import Alpine from "alpinejs";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import toastr from "toastr";
+
+toastr.options = {
+    closeButton: true,
+    progressBar: true,
+    positionClass: "toast-top-right",
+    timeOut: 5000,
+};
+
+// Leaflet's default marker URLs do not resolve through Vite's module bundler.
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+    iconRetinaUrl: markerIcon2x,
+    iconUrl: markerIcon,
+    shadowUrl: markerShadow,
+});
+
 export default function BookingForm() {
     return {
         debugBypassValidation: false,
@@ -8,6 +32,14 @@ export default function BookingForm() {
         showBookingDetail: false,
         showSuccessModal: false,
         keyword: "",
+        map: null,
+        marker: null,
+        selectedLocation: null,
+        locationStatus: "",
+
+        showToastError(message) {
+            toastr.error(message, "Periksa data booking");
+        },
 
         layanan: (() => {
             const el = document.getElementById("layanan-data");
@@ -57,8 +89,52 @@ export default function BookingForm() {
                 this.updateNamaKota(this.form.kota_id);
             }
 
-            this.form.tanggal = this.form.tanggal || this.getTomorrowDate();
-            this.form.waktu = this.form.waktu || this.getCurrentTime();
+            // Biarkan tanggal dan waktu kosong agar menampilkan placeholder
+            this.$nextTick(() => this.initLocationMap());
+        },
+
+        initLocationMap() {
+            const element = document.getElementById("booking-location-map");
+            if (!element || this.map) return;
+
+            const defaultCenter = [-7.2575, 112.7521]; // Surabaya
+            this.map = L.map(element).setView(defaultCenter, 12);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            }).addTo(this.map);
+            this.map.on("click", (event) => this.setLocation(event.latlng));
+            window.setTimeout(() => this.map?.invalidateSize(), 0);
+        },
+
+        setLocation(latlng) {
+            this.selectedLocation = { lat: latlng.lat, lng: latlng.lng };
+            if (!this.marker) {
+                this.marker = L.marker(latlng).addTo(this.map);
+            } else {
+                this.marker.setLatLng(latlng);
+            }
+            this.form.maps = `https://www.openstreetmap.org/?mlat=${latlng.lat.toFixed(6)}&mlon=${latlng.lng.toFixed(6)}#map=18/${latlng.lat.toFixed(6)}/${latlng.lng.toFixed(6)}`;
+            this.locationStatus = "Lokasi berhasil dipilih.";
+        },
+
+        locateUser() {
+            if (!navigator.geolocation) {
+                this.locationStatus = "Browser ini tidak mendukung akses lokasi.";
+                return;
+            }
+            this.locationStatus = "Mengambil lokasi perangkat...";
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                    const point = L.latLng(coords.latitude, coords.longitude);
+                    this.map.setView(point, 16);
+                    this.setLocation(point);
+                },
+                () => {
+                    this.locationStatus = "Lokasi tidak dapat diakses. Silakan pilih titik pada peta.";
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
         },
 
         getCurrentTime() {
@@ -275,8 +351,7 @@ export default function BookingForm() {
             if (this.isLoading) return;
 
             if (!this.isFormValid()) {
-                this.errorMessage =
-                    "Harap lengkapi semua field wajib dengan data yang valid.";
+                this.showToastError(this.errorMessage || "Harap lengkapi semua field wajib dengan data yang valid.");
                 return;
             }
 
@@ -328,6 +403,7 @@ export default function BookingForm() {
             } catch (err) {
                 console.error("Submit error:", err);
                 this.errorMessage = err.message;
+                this.showToastError(this.errorMessage);
             } finally {
                 this.isLoading = false;
             }
@@ -339,6 +415,7 @@ export default function BookingForm() {
                 this.showBookingDetail = true;
             } else {
                 this.showBookingDetail = false;
+                this.showToastError(this.errorMessage || "Harap lengkapi semua field wajib dengan data yang valid.");
             }
         },
 
@@ -380,8 +457,8 @@ export default function BookingForm() {
                 catatan: "",
                 email: "",
                 alamat: "",
-                tanggal: this.getTomorrowDate(),
-                waktu: this.getCurrentTime(),
+                tanggal: "",
+                waktu: "",
                 promo: "",
                 diskon: 0,
             };
@@ -402,3 +479,7 @@ export default function BookingForm() {
         },
     };
 }
+
+window.Alpine = Alpine;
+Alpine.data("BookingForm", BookingForm);
+Alpine.start();

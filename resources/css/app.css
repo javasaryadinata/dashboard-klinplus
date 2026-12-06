@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
 @plugin "daisyui" {
-  themes: emerald --default;
-  include: badge;
+  themes: light --default;
+  include: badge, calendar;
 }
 
 @theme {
   --font-poppins: "Poppins", "Arial", sans-serif !important;
+}
+
+/* Custom Cally Calendar Accent (senada dengan tombol bg-sky-400) */
+.cally {
+  --color-primary: var(--color-sky-400);
+  --color-primary-content: #ffffff;
 }
 
 /* # BASE & GLOBAL STYLES */
@@ -101,7 +107,7 @@ h4 {
   transition: all 0.3s ease;
   gap: 10px;
   line-height: 1;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 
 .sidebar-menu-item a:hover {
@@ -153,12 +159,12 @@ h4 {
 .table th,
 .pembayaran-table th,
 .riwayat-table th {
-  background-color: var(--color-gray-100);
-  color: var(--color-gray-700);
+  background-color: var(--color-sky-50);
+  color: var(--color-gray-800);
   border-bottom: 1px solid var(--color-gray-200);
   font-size: 12px;
   font-weight: 600;
-  padding: 12px 8px;
+  padding: 8px 8px;
 }
 
 /* Table Cells */
@@ -173,10 +179,10 @@ h4 {
 .riwayat-table td {
   color: var(--color-gray-700);
   padding: 5px 8px;
-  font-size: 12px;
   font-weight: 400;
   text-align: left;
   word-wrap: break-word;
+  font-size: 12px;
 }
 
 .customer-table td:first-child,
@@ -291,4 +297,67 @@ h4 {
   border-color: var(--color-cyan);
   box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
   outline: none;
+}
+
+/* Custom Toastr */
+#toast-container > div {
+  opacity: 1 !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+  font-family: inherit !important;
+  padding: 12px 12px 14px 54px !important;
+  border: none !important;
+}
+
+#toast-container > .toast-success {
+  background-color: #10b981 !important;
+}
+#toast-container > .toast-error {
+  background-color: #ef4444 !important;
+}
+#toast-container > .toast-warning {
+  background-color: #f59e0b !important;
+}
+#toast-container > .toast-info {
+  background-color: #0ea5e9 !important;
+}
+
+.toast-title {
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  margin-bottom: 4px !important;
+}
+.toast-message {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+.toast-close-button {
+  outline: none !important;
+  text-shadow: none !important;
+  font-weight: 400 !important;
+  font-size: 20px !important;
+  top: 1px !important;
+  right: 2px !important;
+  opacity: 1 !important;
+  transition: opacity 0.2s;
+  color: white !important;
+}
+.toast-close-button:hover,
+.toast-close-button:focus,
+.toast-close-button:active {
+  color: var(--color-gray-200) !important;
+  opacity: 1 !important;
+  outline: none !important;
+  background: transparent !important;
+}
+#toast-container > div:hover {
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+}
+.toast-progress {
+  background-color: rgb(255, 255, 255) !important;
 }
